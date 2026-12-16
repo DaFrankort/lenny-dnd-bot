@@ -197,7 +197,9 @@ class DNDEntry(abc.ABC):
         reprint = obj.get("reprint", None)  # deities do not have reprint-data.
         if reprint:
             try:
-                self.reprint = Reprint(name=reprint["name"], source=SourceList.get(reprint["source"]), tag=reprint["tag"], url=reprint["url"])
+                self.reprint = Reprint(
+                    name=reprint["name"], source=SourceList.get(reprint["source"]), tag=reprint["tag"], url=reprint["url"]
+                )
             except KeyError:
                 logging.warning(
                     "Reprint-data for %s unresolved, possibly refers to a homebrew source: '%s'.", self.title, reprint["source"]

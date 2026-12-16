@@ -17,6 +17,7 @@ from mocking import (
 )
 
 from bot import Bot
+from logic.cards import CardGame
 from commands.command import BaseCommand, BaseCommandGroup
 from commands.tokengen import AlignH, AlignV
 from embeds.dnd.class_ import ClassEmbed
@@ -127,6 +128,10 @@ SLASH_COMMAND_TESTS: Iterable[Iterable[Any]] = [
         ],
     ),
     ("initiative", {}),
+    ("card deck reset", {}),
+    ("card deck reshuffle", {}),
+    ("card hand draw", {}),
+    ("card hand view", {}),
     (
         "plansession",
         {"in_weeks": [0, 1, 4], "poll_duration": [1, 24, 168]},
@@ -302,6 +307,29 @@ class TestBotCommands:
                 except Exception as e:
                     pytest.fail(f"Error while running command /{cmd_name} in GUILD with args {args}: {e}")
 
+    @pytest.mark.asyncio
+    async def test_card_hand_actions(self, commands: dict[str, BaseCommand | BaseCommandGroup]):
+        itr = MockInteraction(guild_id=987654321)
+        game = CardGame.get(itr)
+        game.initialise_game()
+        hand = game.draw_card(itr.user.id, 3)
+
+        play_command = get_cmd(commands, "card hand play")
+        void_command = get_cmd(commands, "card hand void")
+        clear_command = get_cmd(commands, "card hand clear")
+        assert play_command is not None
+        assert void_command is not None
+        assert clear_command is not None
+
+        await play_command.handle(itr, card=str(hand[0]))
+        assert hand[0] in game.field
+
+        await void_command.handle(itr, card=str(hand[1]))
+        assert hand[1] in game.deck
+
+        await clear_command.handle(itr)
+        assert itr.user.id not in game.hands
+
     @pytest.mark.strict
     @pytest.mark.asyncio
     @pytest.mark.parametrize("cmd_name, arguments", SLASH_COMMAND_TESTS)
@@ -429,6 +457,8 @@ class TestBotCommands:
             ("search deity", "name", ["", "Anu"]),
             ("search cult", "name", ["", "Cult of Dispa"]),
             ("search boon", "name", ["", "Demonic Boon of Bal"]),
+            ("card hand play", "card", ["", "1"]),
+            ("card hand void", "card", ["", "1"]),
             # ('', '', ''),
         ],
     )

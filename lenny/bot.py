@@ -7,6 +7,7 @@ from discord.ext import tasks
 from dotenv import load_dotenv
 
 from commands.average import AverageDamageCommandGroup
+from commands.cards import CardGroupCommands
 from commands.charactergen import CharacterGenCommand
 from commands.coin import CoinCommand
 from commands.color import ColorCommandGroup
@@ -87,6 +88,7 @@ class Bot(discord.Client):
         self.tree.add_command(PlanSessionCommand())
         self.tree.add_command(PlaySoundCommand())
         self.tree.add_command(ColorCommandGroup())
+        self.tree.add_command(CardGroupCommands())
         self.tree.add_command(NameGenCommand())
         self.tree.add_command(CharacterGenCommand())
         self.tree.add_command(ConfigCommand())

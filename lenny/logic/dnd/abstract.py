@@ -1,8 +1,8 @@
 import abc
 import dataclasses
 import io
-from collections.abc import Iterable, Sequence
 import logging
+from collections.abc import Iterable, Sequence
 from typing import Any, Generic, Literal, TypedDict, TypeVar
 
 import discord
@@ -199,7 +199,7 @@ class DNDEntry(abc.ABC):
                 self.reprint = Reprint(name=reprint["name"], source=SourceList.get(reprint["source"]), tag=reprint["tag"])
             except KeyError:
                 logging.warning(
-                    f"Reprint-data for {self.title} unresolved, possibly refers to a homebrew source: '{reprint['source']}'."
+                    "Reprint-data for %s unresolved, possibly refers to a homebrew source: '{reprint['source']}'.", self.title
                 )
 
     @property

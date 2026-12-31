@@ -39,6 +39,13 @@ class DNDEntryEmbed(discord.Embed):
         if thumbnail_url:
             self.set_thumbnail(url=thumbnail_url)
 
+        if entry.reprint:
+            footer = ["Reprinted as"]
+            if entry.reprint.tag:
+                footer.append(entry.reprint.tag)
+            footer.append(entry.reprint.title)
+            self.set_footer(text=" ".join(footer))
+
     @property
     def char_count(self):
         """The total amount of characters currently in the embed."""

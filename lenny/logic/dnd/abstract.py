@@ -1,6 +1,7 @@
 import abc
 import dataclasses
 import io
+import logging
 from collections.abc import Iterable, Sequence
 from typing import Any, Generic, Literal, TypedDict, TypeVar
 
@@ -165,12 +166,25 @@ class DescriptionList(TypedDict):
 Description = DescriptionTable | DescriptionText | DescriptionList
 
 
+@dataclasses.dataclass
+class Reprint:
+    name: str
+    source: Source
+    tag: None | str  # If rewritten as a different entry type. e.g. 'item', 'variantrule', 'boon, ...
+    url: None | str
+
+    @property
+    def title(self) -> str:
+        return f"{self.name} ({self.source.abbreviation})"
+
+
 class DNDEntry(abc.ABC):
     entry_type: DNDEntryType
     name: str
     source: Source
     url: str | None
     select_description: str | None = None  # Description in dropdown menus
+    reprint: Reprint | None
 
     @abc.abstractmethod
     def __init__(self, obj: dict[str, Any]) -> None:
@@ -178,6 +192,18 @@ class DNDEntry(abc.ABC):
         source_id = obj["source"]
         source = SourceList.get(source_id)
         self.source = source
+
+        self.reprint = None
+        reprint = obj.get("reprint", None)  # deities do not have reprint-data.
+        if reprint:
+            try:
+                self.reprint = Reprint(
+                    name=reprint["name"], source=SourceList.get(reprint["source"]), tag=reprint["tag"], url=reprint["url"]
+                )
+            except KeyError:
+                logging.warning(
+                    "Reprint-data for %s unresolved, possibly refers to a homebrew source: '%s'.", self.title, reprint["source"]
+                )
 
     @property
     def title(self) -> str:
